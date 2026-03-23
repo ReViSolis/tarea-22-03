@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Panel de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a38;
+    --accent-c: #00e5ff;
+    --accent-p: #ff6b35;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --success: #00c896;
+    --error: #ff4757;
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 2rem;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent-c); }
+
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    margin-left: auto;
+  }
+
+  .tab-btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent-c);
+    color: #000;
+  }
+  .tab-btn:not(.active):hover { color: var(--text); }
+
+  /* Status bar */
+  .status-bar {
+    display: flex; gap: 1rem; align-items: center;
+    padding: 10px 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    position: relative; z-index: 1;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 6px var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.4; }
+  }
+
+  /* Main layout */
+  .main {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 104px);
+  }
+
+  /* Sidebar form */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 2rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+    background: var(--surface);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-group {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  input, select {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent-c);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+  input::placeholder { color: var(--muted); }
+
+  .btn-row { display: flex; gap: 8px; }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+  }
+  .btn-primary {
+    background: var(--accent-c);
+    color: #000;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-danger {
+    background: rgba(255,71,87,0.12);
+    border: 1px solid rgba(255,71,87,0.3);
+    color: var(--error);
+  }
+  .btn-danger:hover { background: rgba(255,71,87,0.2); }
+
+  .btn-pedido {
+    background: var(--accent-p);
+    color: #fff;
+  }
+  .btn-pedido:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 0.8rem;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.ok { border-color: var(--success); color: var(--success); }
+  #toast.err { border-color: var(--error); color: var(--error); }
+
+  /* Content area */
+  .content {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .content-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .count-badge {
+    font-size: 0.7rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 3px 12px;
+    color: var(--muted);
+  }
+
+  /* Table */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    animation: fadeIn 0.3s ease both;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  td {
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .id-chip {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .action-cell { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.15s;
+    padding: 0;
+  }
+  .icon-btn:hover { border-color: var(--accent-c); color: var(--accent-c); }
+  .icon-btn.del:hover { border-color: var(--error); color: var(--error); }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .empty-state .emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+
+  /* Page sections */
+  .page { display: none; }
+  .page.active { display: contents; }
+
+  /* Accent line on active section */
+  .accent-line {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-c), transparent);
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+  .accent-line.pedidos {
+    background: linear-gradient(90deg, var(--accent-p), transparent);
+  }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Panel<span>.</span>Gestión</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('clientes')">Clientes</button>
+    <button class="tab-btn" onclick="switchTab('pedidos')">Pedidos</button>
+  </div>
+</header>
+
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>API Clientes → localhost:8000</span>
+  <span style="color:var(--border)">|</span>
+  <div class="status-dot" style="background:var(--accent-p);box-shadow:0 0 6px var(--accent-p)"></div>
+  <span>API Pedidos → localhost:8001</span>
+</div>
+
+<div class="main">
+
+  <!-- ══════════════ CLIENTES PAGE ══════════════ -->
+  <div id="page-clientes" class="page active" style="display:contents">
+
+    <aside class="sidebar">
+      <div>
+        <div class="accent-line"></div>
+        <div class="section-title">Formulario</div>
+      </div>
+
+      <input type="hidden" id="c-id"/>
+
+      <div class="form-group">
+        <label>Nombre</label>
+        <input id="c-nombre" placeholder="Ej. Juan García"/>
+      </div>
+      <div class="form-group">
+        <label>Gmail</label>
+        <input id="c-gmail" type="email" placeholder="juan@gmail.com"/>
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input id="c-tel" placeholder="5512345678"/>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="guardarCliente()">Guardar</button>
+        <button class="btn btn-secondary" onclick="limpiarCliente()">Limpiar</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="content-header">
+        <div class="section-title" style="flex:1">
+          Clientes registrados
+          <span class="count-badge" id="c-count">0</span>
+        </div>
+        <button class="btn btn-secondary" style="flex:none;padding:6px 14px;font-size:0.7rem" onclick="cargarClientes()">↺ Actualizar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Gmail</th>
+              <th>Teléfono</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="c-tbody">
+            <tr><td colspan="5"><div class="empty-state"><div class="emoji">👤</div>Sin clientes aún</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════════════ PEDIDOS PAGE ══════════════ -->
+  <div id="page-pedidos" class="page" style="display:none">
+
+    <aside class="sidebar">
+      <div>
+        <div class="accent-line pedidos"></div>
+        <div class="section-title">Formulario</div>
+      </div>
+
+      <input type="hidden" id="p-id"/>
+
+      <div class="form-group">
+        <label>Cliente ID</label>
+        <input id="p-cliente-id" type="number" placeholder="ID del cliente"/>
+      </div>
+      <div class="form-group">
+        <label>Producto</label>
+        <input id="p-producto" placeholder="Ej. Laptop Dell"/>
+      </div>
+      <div class="form-group">
+        <label>Cantidad</label>
+        <input id="p-cantidad" type="number" min="1" placeholder="1"/>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-pedido" onclick="guardarPedido()">Guardar</button>
+        <button class="btn btn-secondary" onclick="limpiarPedido()">Limpiar</button>
+      </div>
+
+      <div class="section-title" style="margin-top:0.5rem">Filtrar por cliente</div>
+      <div style="display:flex;gap:8px">
+        <input id="p-filtro-id" type="number" placeholder="Cliente ID" style="flex:1"/>
+        <button class="btn btn-secondary" style="flex:none;padding:10px 14px" onclick="filtrarPorCliente()">Buscar</button>
+        <button class="btn btn-secondary" style="flex:none;padding:10px 14px" onclick="cargarPedidos()">✕</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="content-header">
+        <div class="section-title" style="flex:1">
+          Pedidos registrados
+          <span class="count-badge" id="p-count">0</span>
+        </div>
+        <button class="btn btn-secondary" style="flex:none;padding:6px 14px;font-size:0.7rem" onclick="cargarPedidos()">↺ Actualizar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente ID</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="p-tbody">
+            <tr><td colspan="5"><div class="empty-state"><div class="emoji">📦</div>Sin pedidos aún</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API_C = 'http://localhost:8000';
+const API_P = 'http://localhost:8001';
+
+// ─── TABS ───────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0 && tab==='clientes') || (i===1 && tab==='pedidos'));
+  });
+  document.getElementById('page-clientes').style.display = tab==='clientes' ? 'contents' : 'none';
+  document.getElementById('page-pedidos').style.display  = tab==='pedidos'  ? 'contents' : 'none';
+  if(tab==='clientes') cargarClientes();
+  else cargarPedidos();
+}
+
+// ─── TOAST ──────────────────────────────────────────
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (ok ? 'ok' : 'err');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = '', 3000);
+}
+
+// ═══════════════════════════════════════════════════
+//  CLIENTES
+// ═══════════════════════════════════════════════════
+
+async function cargarClientes() {
+  try {
+    const r = await fetch(`${API_C}/clientes`);
+    const d = await r.json();
+    renderClientes(d.clientes || []);
+  } catch { toast('No se pudo conectar a API Clientes', false); }
+}
+
+function renderClientes(list) {
+  const tb = document.getElementById('c-tbody');
+  document.getElementById('c-count').textContent = list.length;
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="emoji">👤</div>Sin clientes aún</div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map((c,i) => `
+    <tr style="animation-delay:${i*0.04}s">
+      <td><span class="id-chip">#${c.id}</span></td>
+      <td>${c.nombre}</td>
+      <td>${c.gmail}</td>
+      <td>${c.telefono}</td>
+      <td><div class="action-cell">
+        <button class="icon-btn" title="Editar" onclick="editarCliente(${c.id},'${esc(c.nombre)}','${esc(c.gmail)}','${esc(c.telefono)}')">✎</button>
+        <button class="icon-btn del" title="Eliminar" onclick="eliminarCliente(${c.id})">✕</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function guardarCliente() {
+  const id     = document.getElementById('c-id').value;
+  const nombre = document.getElementById('c-nombre').value.trim();
+  const gmail  = document.getElementById('c-gmail').value.trim();
+  const tel    = document.getElementById('c-tel').value.trim();
+  if (!nombre || !gmail || !tel) return toast('Completa todos los campos', false);
+
+  const body = { nombre, gmail, telefono: tel };
+  const url  = id ? `${API_C}/clientes/${id}` : `${API_C}/clientes`;
+  const met  = id ? 'PUT' : 'POST';
+
+  try {
+    const r = await fetch(url, { method: met, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (d.status === 'ok') { toast(id ? 'Cliente actualizado ✓' : 'Cliente creado ✓'); limpiarCliente(); cargarClientes(); }
+    else toast(d.message, false);
+  } catch { toast('Error de conexión', false); }
+}
+
+async function eliminarCliente(id) {
+  if (!confirm(`¿Eliminar cliente #${id}?`)) return;
+  try {
+    const r = await fetch(`${API_C}/clientes/${id}`, { method: 'DELETE' });
+    const d = await r.json();
+    if (d.status === 'ok') { toast('Cliente eliminado'); cargarClientes(); }
+    else toast(d.message, false);
+  } catch { toast('Error de conexión', false); }
+}
+
+function editarCliente(id, nombre, gmail, tel) {
+  document.getElementById('c-id').value     = id;
+  document.getElementById('c-nombre').value = nombre;
+  document.getElementById('c-gmail').value  = gmail;
+  document.getElementById('c-tel').value    = tel;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function limpiarCliente() {
+  ['c-id','c-nombre','c-gmail','c-tel'].forEach(x => document.getElementById(x).value = '');
+}
+
+// ═══════════════════════════════════════════════════
+//  PEDIDOS
+// ═══════════════════════════════════════════════════
+
+async function cargarPedidos() {
+  document.getElementById('p-filtro-id').value = '';
+  try {
+    const r = await fetch(`${API_P}/pedidos`);
+    const d = await r.json();
+    renderPedidos(d.pedidos || []);
+  } catch { toast('No se pudo conectar a API Pedidos', false); }
+}
+
+async function filtrarPorCliente() {
+  const cid = document.getElementById('p-filtro-id').value.trim();
+  if (!cid) return cargarPedidos();
+  try {
+    const r = await fetch(`${API_P}/pedidos/cliente/${cid}`);
+    const d = await r.json();
+    renderPedidos(d.pedidos || []);
+    toast(`Mostrando pedidos del cliente #${cid}`);
+  } catch { toast('Error al filtrar', false); }
+}
+
+function renderPedidos(list) {
+  const tb = document.getElementById('p-tbody');
+  document.getElementById('p-count').textContent = list.length;
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="emoji">📦</div>Sin pedidos aún</div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map((p,i) => `
+    <tr style="animation-delay:${i*0.04}s">
+      <td><span class="id-chip">#${p.id}</span></td>
+      <td><span class="id-chip" style="color:var(--accent-p);border-color:rgba(255,107,53,0.3)">c#${p.cliente_id}</span></td>
+      <td>${p.producto}</td>
+      <td>${p.cantidad}</td>
+      <td><div class="action-cell">
+        <button class="icon-btn" title="Editar" onclick="editarPedido(${p.id},${p.cliente_id},'${esc(p.producto)}',${p.cantidad})">✎</button>
+        <button class="icon-btn del" title="Eliminar" onclick="eliminarPedido(${p.id})">✕</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function guardarPedido() {
+  const id        = document.getElementById('p-id').value;
+  const cliente_id = parseInt(document.getElementById('p-cliente-id').value);
+  const producto  = document.getElementById('p-producto').value.trim();
+  const cantidad  = parseInt(document.getElementById('p-cantidad').value);
+  if (!cliente_id || !producto || !cantidad) return toast('Completa todos los campos', false);
+
+  const body = { cliente_id, producto, cantidad };
+  const url  = id ? `${API_P}/pedidos/${id}` : `${API_P}/pedidos`;
+  const met  = id ? 'PUT' : 'POST';
+
+  try {
+    const r = await fetch(url, { method: met, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (d.status === 'ok') { toast(id ? 'Pedido actualizado ✓' : 'Pedido creado ✓'); limpiarPedido(); cargarPedidos(); }
+    else toast(d.message, false);
+  } catch { toast('Error de conexión', false); }
+}
+
+async function eliminarPedido(id) {
+  if (!confirm(`¿Eliminar pedido #${id}?`)) return;
+  try {
+    const r = await fetch(`${API_P}/pedidos/${id}`, { method: 'DELETE' });
+    const d = await r.json();
+    if (d.status === 'ok') { toast('Pedido eliminado'); cargarPedidos(); }
+    else toast(d.message, false);
+  } catch { toast('Error de conexión', false); }
+}
+
+function editarPedido(id, cliente_id, producto, cantidad) {
+  document.getElementById('p-id').value         = id;
+  document.getElementById('p-cliente-id').value = cliente_id;
+  document.getElementById('p-producto').value   = producto;
+  document.getElementById('p-cantidad').value   = cantidad;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function limpiarPedido() {
+  ['p-id','p-cliente-id','p-producto','p-cantidad'].forEach(x => document.getElementById(x).value = '');
+}
+
+function esc(s) { return String(s).replace(/'/g,"&#39;"); }
+
+// Init
+cargarClientes();
+</script>
+</body>
+</html>
